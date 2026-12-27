@@ -1,9 +1,8 @@
-import { revalidatePath } from 'next/cache';
 import { ZodError } from 'zod';
 import { guard, jsonError } from '../../../../lib/auth';
 import { parseContent } from '../../../../lib/content';
 import { saveContent } from '../../../../lib/data';
-import { StoreConflictError, StoreMissingError } from '../../../../lib/store';
+import { refreshSite, StoreConflictError, StoreMissingError } from '../../../../lib/store';
 
 export async function PUT(request: Request) {
   const denied = await guard(request);
@@ -14,7 +13,7 @@ export async function PUT(request: Request) {
   try {
     const content = parseContent(body.content);
     const etag = await saveContent(content, body.etag);
-    revalidatePath('/', 'layout');
+    refreshSite();
     return Response.json({ content, etag });
   } catch (error) {
     if (error instanceof ZodError) {
@@ -27,7 +26,7 @@ export async function PUT(request: Request) {
     if (error instanceof StoreConflictError) {
       return jsonError('มีการแก้ไขจากหน้าต่างอื่นก่อนหน้านี้ กรุณาโหลดหน้าใหม่แล้วแก้อีกครั้ง', 409);
     }
-    if (error instanceof StoreMissingError) return jsonError('ยังไม่ได้เชื่อมที่เก็บข้อมูล (Vercel Blob)', 503);
+    if (error instanceof StoreMissingError) return jsonError('ยังไม่ได้เชื่อมที่เก็บข้อมูล', 503);
     throw error;
   }
 }

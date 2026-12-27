@@ -3,7 +3,7 @@ import { cache } from 'react';
 import { authConfig } from './auth';
 import { decrypt, encrypt } from './crypto';
 import { mapPhotos, mapPosts, mapVideos, absoluteUrl } from './facebook-map';
-import { readStored, writeStored } from './store';
+import { readCachedJson, writeStored } from './store';
 
 const GRAPH = 'https://graph.facebook.com/v26.0';
 const FILE = 'facebook.json';
@@ -43,12 +43,10 @@ async function graph(
 export const getConnection = cache(async (): Promise<Connection | null> => {
   const config = authConfig();
   if (!config) return null;
-  const stored = await readStored(FILE);
-  if (!stored) return null;
-  const { sealed } = JSON.parse(new TextDecoder().decode(stored.body));
-  if (!sealed) return null;
+  const stored = (await readCachedJson(FILE)) as { sealed: string | null } | null;
+  if (!stored?.sealed) return null;
   try {
-    return JSON.parse(decrypt(sealed, config.secret));
+    return JSON.parse(decrypt(stored.sealed, config.secret));
   } catch {
     // AUTH_SECRET ถูกเปลี่ยน ต้องเชื่อมเพจใหม่
     return null;

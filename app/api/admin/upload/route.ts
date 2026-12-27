@@ -18,7 +18,7 @@ export async function POST(request: Request) {
   try {
     await writeStored(`media/${name}`, body);
   } catch (error) {
-    if (error instanceof StoreMissingError) return jsonError('ยังไม่ได้เชื่อมที่เก็บข้อมูล (Vercel Blob)', 503);
+    if (error instanceof StoreMissingError) return jsonError('ยังไม่ได้เชื่อมที่เก็บข้อมูล', 503);
     throw error;
   }
   return Response.json({ url: `/media/${name}` });

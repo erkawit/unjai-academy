@@ -1,8 +1,7 @@
-import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { guard, jsonError } from '../../../../lib/auth';
 import { connect, disconnect, getConnection, getPosts, GraphError } from '../../../../lib/facebook';
-import { StoreMissingError } from '../../../../lib/store';
+import { refreshSite, StoreMissingError } from '../../../../lib/store';
 
 const input = z.object({
   token: z.string().trim().min(20, 'กรุณาวาง Access Token'),
@@ -28,11 +27,11 @@ export async function POST(request: Request) {
   try {
     const result = await connect(parsed.data);
     if ('choose' in result) return Response.json(result);
-    revalidatePath('/', 'layout');
+    refreshSite();
     return Response.json({ ok: true });
   } catch (error) {
     if (error instanceof GraphError) return jsonError(`Facebook: ${error.message}`, 502);
-    if (error instanceof StoreMissingError) return jsonError('ยังไม่ได้เชื่อมที่เก็บข้อมูล (Vercel Blob)', 503);
+    if (error instanceof StoreMissingError) return jsonError('ยังไม่ได้เชื่อมที่เก็บข้อมูล', 503);
     throw error;
   }
 }
@@ -41,6 +40,6 @@ export async function DELETE(request: Request) {
   const denied = await guard(request);
   if (denied) return denied;
   await disconnect();
-  revalidatePath('/', 'layout');
+  refreshSite();
   return Response.json({ ok: true });
 }

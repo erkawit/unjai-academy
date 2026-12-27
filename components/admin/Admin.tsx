@@ -161,7 +161,7 @@ export function Admin({ initial, initialEtag, canSave }: { initial: Content; ini
       <main>
         <h1>{TABS.find((item) => item.key === tab)!.label}</h1>
         {!canSave && (
-          <p className="problem">ยังไม่ได้เชื่อมที่เก็บข้อมูล (Vercel Blob) จึงดูได้แต่ยังบันทึกไม่ได้</p>
+          <p className="problem">ยังไม่ได้เชื่อมที่เก็บข้อมูล จึงดูได้แต่ยังบันทึกไม่ได้</p>
         )}
         <div key={`${tab}-${revision}`}>
           {panel && (
